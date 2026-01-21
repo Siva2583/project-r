@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Refractra | Intelligent Vision Analysis</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #020617;
+      --card-bg: rgba(15, 23, 42, 0.6);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary: #38bdf8; /* Sky Blue */
+      --secondary: #818cf8; /* Indigo */
+      --accent: #2dd4bf; /* Teal */
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --input-bg: rgba(2, 6, 23, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      outline: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Aurora Background Effect */
+    .aurora-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: var(--bg-dark);
+      overflow: hidden;
+    }
+
+    .aurora-blob {
+      position: absolute;
+      filter: blur(80px);
+      opacity: 0.4;
+      animation: drift 20s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 50%;
+    }
+
+    .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: var(--secondary); animation-delay: 0s; }
+    .blob-2 { bottom: -10%; right: -10%; width: 40vw; height: 40vw; background: var(--primary); animation-delay: -5s; }
+    .blob-3 { top: 40%; left: 40%; width: 30vw; height: 30vw; background: var(--accent); animation-delay: -10s; opacity: 0.2; }
+
+    @keyframes drift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 50px) scale(1.1); }
+    }
+
+    /* Main Card */
+    .form-container {
+      width: 100%;
+      max-width: 750px;
+      margin: 40px 20px;
+      padding: 48px;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 24px;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 20px 40px -10px rgba(0, 0, 0, 0.5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Prism Border Effect on Top */
+    .form-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--primary), var(--accent), transparent);
+      opacity: 0.7;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 48px;
+      font-weight: 400;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px 32px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 2px;
+      transition: color 0.2s;
+    }
+
+    .form-group:focus-within label {
+      color: var(--primary);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    input:hover, select:hover {
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.1);
+      background: rgba(2, 6, 23, 0.8);
+    }
+
+    /* Custom Checkbox Container */
+    .devices-container {
+      grid-column: span 2;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 24px;
+      border-radius: 16px;
+      border: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .checkbox-wrapper {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      user-select: none;
+    }
+
+    input[type="checkbox"] {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      border-radius: 6px;
+      border: 2px solid var(--text-muted);
+      background: transparent;
+      display: grid;
+      place-content: center;
+      transition: all 0.2s;
+    }
+
+    input[type="checkbox"]::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--bg-dark);
+      transform: scale(0);
+      transition: transform 0.2s;
+    }
+
+    input[type="checkbox"]:checked {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    input[type="checkbox"]:checked::before {
+      transform: scale(1);
+    }
+
+    button {
+      grid-column: span 2;
+      margin-top: 16px;
+      padding: 18px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--bg-dark);
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(rgba(255,255,255,0.2), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -5px rgba(56, 189, 248, 0.4);
+    }
+
+    button:hover::after {
+      opacity: 1;
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .result {
+      grid-column: span 2;
+      margin-top: 32px;
+      padding: 24px;
+      background: rgba(45, 212, 191, 0.1);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      border-radius: 12px;
+      text-align: center;
+      color: var(--accent);
+      font-size: 1.25rem;
+      font-weight: 600;
+      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 650px) {
+      .form-container { padding: 24px; margin: 20px 10px; }
+      form { grid-template-columns: 1fr; gap: 20px; }
+      .devices-container, button, .result { grid-column: span 1; }
+      h1 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="aurora-bg">
+    <div class="aurora-blob blob-1"></div>
+    <div class="aurora-blob blob-2"></div>
+    <div class="aurora-blob blob-3"></div>
+  </div>
+
+  <div class="form-container">
+    <h1>Refractra</h1>
+    <div class="subtitle">AI-Powered Ocular Refraction Analysis</div>
+
+    <form method="POST" action="/predict">
+      
+      <div class="form-group">
+        <label>Age</label>
+        <input type="number" name="age" min="5" max="100" required placeholder="Years">
+      </div>
+
+      <div class="form-group">
+        <label>Gender</label>
+        <select name="gender" required>
+          <option value="">Select Identity</option>
+          <option>Male</option>
+          <option>Female</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Screen Time (Daily)</label>
+        <input type="number" name="screen_time" step="0.1" min="0" max="24" required placeholder="Hours">
+      </div>
+
+      <div class="form-group">
+        <label>Sleep (Nightly)</label>
+        <input type="number" name="sleep_hours" step="0.1" min="0" max="24" required placeholder="Hours">
+      </div>
+
+      <div class="form-group">
+        <label>Diet Quality</label>
+        <select name="diet_quality" required>
+          <option value="">Select Level</option>
+          <option>Poor</option>
+          <option>Average</option>
+          <option>Good</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Posture Habit</label>
+        <select name="posture" required>
+          <option value="">Select Habit</option>
+          <option>Poor</option>
+          <option>Average</option>
+          <option>Good</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Dry Eye Symptoms</label>
+        <select name="dry_eye" required>
+          <option value="">Select Status</option>
+          <option>Yes</option>
+          <option>No</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Eye Strain</label>
+        <select name="eye_strain" required>
+          <option value="">Select Status</option>
+          <option>Yes</option>
+          <option>No</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Water Intake</label>
+        <input type="number" name="water_intake" step="0.1" min="0" max="10" required placeholder="Litres">
+      </div>
+
+      <div class="form-group">
+        <label>Family History</label>
+        <select name="family_history" required>
+          <option value="">Select History</option>
+          <option>Yes</option>
+          <option>No</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Physical Activity</label>
+        <select name="physical_activity" required>
+          <option value="">Select Level</option>
+          <option>Poor</option>
+          <option>Average</option>
+          <option>Good</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Outdoor Time</label>
+        <input type="number" name="outdoor_time" step="0.1" min="0" max="24" required placeholder="Hours">
+      </div>
+
+      <div class="devices-container">
+        <label style="color:var(--text-main); margin:0;">Digital Devices Used</label>
+        <div class="checkbox-wrapper">
+          <label class="checkbox-label">
+            <input type="checkbox" name="devices" value="mobile"> Mobile
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" name="devices" value="laptop"> Laptop
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" name="devices" value="tablet"> Tablet
+          </label>
+        </div>
+      </div>
+
+      <button type="submit">Analyze Vision Data</button>
+    </form>
+
+    {% if prediction %}
+    <div class="result">
+      Predicted Refractive Power: {{ prediction }} D
+    </div>
+    {% endif %}
+  </div>
+
+</body>
+</html>
